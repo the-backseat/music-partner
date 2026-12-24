@@ -52,17 +52,7 @@ export const Route = createRootRoute({
     ],
     meta: [
       { charSet: "utf-8" },
-      {
-        content:
-          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
-        name: "viewport",
-      },
-      {
-        content:
-          "Apprends un morceau à la guitare\u00A0: l’application montre quoi jouer, t’écoute au micro et te dit si la note est juste.",
-        name: "description",
-      },
-      { title: "music-partner" },
+      { title: "Music Partner" },
     ],
   }),
   shellComponent: Document,
