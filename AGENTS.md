@@ -61,7 +61,7 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 - When a skill calls `tdd`, use `test-first`. When it calls `code-review` and your tool has none, review the diff against `main` yourself.
 - Say what you did not verify. An iPhone or a tablet you did not test on is not tested.
 - Ask a human before you add a dependency, change a decision in `docs/adr/`, deploy, or loosen a check (a lint rule, a type flag, a skipped test).
-- A change to a file listed in `.github/CODEOWNERS` needs the approval of the other human. Give it its own PR when it can stand alone. Never approve a PR, merge with `--admin` or edit the branch protection to get past it.
+- Ask a human before you change a file listed in `.github/CODEOWNERS`, and give it its own PR when it can stand alone. Its rules are off, so no approval is required, but these files are still the guardrails. Never approve a PR, merge with `--admin` or edit the branch protection.
 - A suppression names its rule and its reason: `// oxlint-disable-next-line <rule> -- <reason>`. Fix the finding first.
 
 ## Keeping this file useful
