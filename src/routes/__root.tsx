@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import font from "#/fonts/atkinson-hyperlegible-next.woff2?url";
 import { hasSession } from "#/server/session.ts";
 
 import styles from "#/styles.css?url";
@@ -49,6 +50,13 @@ export const Route = createRootRoute({
     links: [
       { href: styles, rel: "stylesheet" },
       { href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
+      {
+        as: "font",
+        crossOrigin: "anonymous",
+        href: font,
+        rel: "preload",
+        type: "font/woff2",
+      },
     ],
     meta: [{ charSet: "utf-8" }, { title: "Music Partner" }],
   }),
