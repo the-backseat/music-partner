@@ -40,7 +40,7 @@ test.describe("microphone page", () => {
         { intervals: [50], timeout: 25_000 }
       )
       .toBe(true);
-    await expect(page.getByTestId("delay")).toHaveText(/^\d+ ms$/u);
+    await expect(page.getByTestId("delay")).toHaveText(/^\d+\u00A0ms$/u);
   });
 
   test("says so when the microphone is refused", async ({ page }) => {
