@@ -50,20 +50,7 @@ export const Route = createRootRoute({
       { href: styles, rel: "stylesheet" },
       { href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
     ],
-    meta: [
-      { charSet: "utf-8" },
-      {
-        content:
-          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
-        name: "viewport",
-      },
-      {
-        content:
-          "Apprends un morceau à la guitare\u00A0: l’application montre quoi jouer, t’écoute au micro et te dit si la note est juste.",
-        name: "description",
-      },
-      { title: "music-partner" },
-    ],
+    meta: [{ charSet: "utf-8" }, { title: "Music Partner" }],
   }),
   shellComponent: Document,
 });
