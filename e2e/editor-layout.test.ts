@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { test } from "./session.ts";
 
 const PHONE = { height: 660, width: 393 };
 const PHONE_ON_ITS_SIDE = { height: 393, width: 852 };

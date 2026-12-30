@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as TabsRouteImport } from './routes/_tabs'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as TabsProgressRouteImport } from './routes/_tabs/progress'
 import { Route as TabsSettingsRouteImport } from './routes/_tabs/settings'
@@ -28,6 +29,11 @@ const SplatRoute = SplatRouteImport.update({
 } as any)
 const TabsRoute = TabsRouteImport.update({
   id: '/_tabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TabsIndexRoute = TabsIndexRouteImport.update({
@@ -80,6 +86,7 @@ const TabsDictionaryChar123KindChar125Char123EntryChar125Route =
 export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/': typeof TabsIndexRoute
+  '/login': typeof LoginRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/$': typeof SplatRoute
+  '/login': typeof LoginRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/$': typeof SplatRoute
   '/_tabs': typeof TabsRouteWithChildren
+  '/login': typeof LoginRoute
   '/_tabs/progress': typeof TabsProgressRoute
   '/_tabs/settings': typeof TabsSettingsRoute
   '/_tabs/tuner': typeof TabsTunerRoute
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/$'
     | '/'
+    | '/login'
     | '/progress'
     | '/settings'
     | '/tuner'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
+    | '/login'
     | '/progress'
     | '/settings'
     | '/tuner'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/$'
     | '/_tabs'
+    | '/login'
     | '/_tabs/progress'
     | '/_tabs/settings'
     | '/_tabs/tuner'
@@ -158,6 +170,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   TabsRoute: typeof TabsRouteWithChildren
+  LoginRoute: typeof LoginRoute
   ApiHealthRoute: typeof ApiHealthRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof TabsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tabs/': {
@@ -268,6 +288,7 @@ const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   TabsRoute: TabsRouteWithChildren,
+  LoginRoute: LoginRoute,
   ApiHealthRoute: ApiHealthRoute,
   SongsSongIdRoute: SongsSongIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

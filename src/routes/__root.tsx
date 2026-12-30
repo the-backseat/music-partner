@@ -1,7 +1,13 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  HeadContent,
+  redirect,
+  Scripts,
+} from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import font from "#/fonts/atkinson-hyperlegible-next.woff2?url";
+import { hasSession } from "#/server/session.ts";
 
 import styles from "#/styles.css?url";
 
@@ -28,6 +34,18 @@ const Document = ({ children }: { children: ReactNode }) => (
 );
 
 export const Route = createRootRoute({
+  beforeLoad: async ({ location }) => {
+    const connected = await hasSession();
+    const login = location.pathname === "/login";
+
+    if (!connected && !login) {
+      redirect({ throw: true, to: "/login" });
+    }
+
+    if (connected && login) {
+      redirect({ throw: true, to: "/" });
+    }
+  },
   head: () => ({
     links: [
       { href: styles, rel: "stylesheet" },
@@ -40,20 +58,7 @@ export const Route = createRootRoute({
         type: "font/woff2",
       },
     ],
-    meta: [
-      { charSet: "utf-8" },
-      {
-        content:
-          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
-        name: "viewport",
-      },
-      {
-        content:
-          "Apprends un morceau à la guitare\u00A0: l’application montre quoi jouer, t’écoute au micro et te dit si la note est juste.",
-        name: "description",
-      },
-      { title: "music-partner" },
-    ],
+    meta: [{ charSet: "utf-8" }, { title: "Music Partner" }],
   }),
   shellComponent: Document,
 });

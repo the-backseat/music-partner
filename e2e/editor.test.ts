@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { test } from "./session.ts";
 
 test.beforeEach(async ({ page }) => {
   await newSong(page);

@@ -1,9 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { test } from "./session.ts";
 
 const RECORDING = "Mi La Ré Sol Si Mi Sol♯ Do♯ La Ré ";
 
