@@ -5,6 +5,7 @@ import { test } from "./session.ts";
 const PAGES = [
   "/",
   "/dictionary",
+  "/dictionary/chords/la-m",
   "/tuner",
   "/songs/hymne-a-la-joie",
   "/songs/a-moi/edit",
