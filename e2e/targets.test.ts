@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { changeWay, chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { test } from "./session.ts";
 
 const FINGER = 48;
 
