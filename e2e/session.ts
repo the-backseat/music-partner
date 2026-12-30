@@ -18,7 +18,7 @@ export const test = base.extend({
       throw new Error("Missing local D1 database");
     }
 
-    const database = new DatabaseSync(file, { timeout: 5000 });
+    using database = new DatabaseSync(file, { timeout: 5000 });
 
     const auth = betterAuth({
       baseURL,
@@ -32,7 +32,6 @@ export const test = base.extend({
     const { cookies } = await helpers.login({ userId: user.id });
     await context.addCookies(cookies);
     await run(context);
-    await helpers.deleteUser(user.id);
-    database.close();
+    database.prepare('DELETE FROM "user" WHERE id = ?').run(user.id);
   },
 });
