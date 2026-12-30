@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { buttonVariants } from "#/components/ui/button.tsx";
@@ -9,6 +9,7 @@ export const BackToSongs = () => (
       className: "ml-outdent -mr-3 min-w-12 justify-self-start px-3",
       variant: "ghost",
     })}
+    data-hydrated={useHydrated()}
     to="/"
   >
     <ArrowLeftIcon aria-hidden />

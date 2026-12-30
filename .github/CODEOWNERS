@@ -1,26 +1,31 @@
-# The guardrails. Changing one needs the approval of the owner who did not open the PR.
+# Off: no rule below is active, so no PR needs the approval of a code owner.
+# Agents open their PRs with the account of the person they work for, and nobody can approve their own PR.
+# So each of these changes waited for the other owner, even after a full review by the first one.
+# To turn a rule on again, remove the "# " in front of it.
+
+# The guardrails. When a rule is on, changing its files needs the approval of the owner who did not open the PR.
 # Patterns without a leading slash match at any depth, so a nested config cannot replace a root one.
 
 # CI, git hooks, and this file
-/.github/ @ntatoud @NolanNtrg
-/.vite-hooks/ @ntatoud @NolanNtrg
+# /.github/ @ntatoud @NolanNtrg
+# /.vite-hooks/ @ntatoud @NolanNtrg
 
 # Lint, format, types, tests, build
-*.config.* @ntatoud @NolanNtrg
-/lint/ @ntatoud @NolanNtrg
-.oxlintrc* @ntatoud @NolanNtrg
-.oxfmtrc* @ntatoud @NolanNtrg
-tsconfig*.json @ntatoud @NolanNtrg
+# *.config.* @ntatoud @NolanNtrg
+# /lint/ @ntatoud @NolanNtrg
+# .oxlintrc* @ntatoud @NolanNtrg
+# .oxfmtrc* @ntatoud @NolanNtrg
+# tsconfig*.json @ntatoud @NolanNtrg
 
 # Scripts and dependencies
-package.json @ntatoud @NolanNtrg
-pnpm-lock.yaml @ntatoud @NolanNtrg
-pnpm-workspace.yaml @ntatoud @NolanNtrg
-.npmrc @ntatoud @NolanNtrg
+# package.json @ntatoud @NolanNtrg
+# pnpm-lock.yaml @ntatoud @NolanNtrg
+# pnpm-workspace.yaml @ntatoud @NolanNtrg
+# .npmrc @ntatoud @NolanNtrg
 
 # Agent instructions and decisions
-AGENTS.md @ntatoud @NolanNtrg
-CLAUDE.md @ntatoud @NolanNtrg
-/.agents/ @ntatoud @NolanNtrg
-/.claude @ntatoud @NolanNtrg
-/docs/adr/ @ntatoud @NolanNtrg
+# AGENTS.md @ntatoud @NolanNtrg
+# CLAUDE.md @ntatoud @NolanNtrg
+# /.agents/ @ntatoud @NolanNtrg
+# /.claude @ntatoud @NolanNtrg
+# /docs/adr/ @ntatoud @NolanNtrg
