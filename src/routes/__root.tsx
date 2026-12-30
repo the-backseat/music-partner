@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from "react";
 
 import font from "#/fonts/atkinson-hyperlegible-next.woff2?url";
+import "#/modules/install/install-prompt.ts";
 import { hasSession } from "#/server/session.ts";
 
 import styles from "#/styles.css?url";
@@ -50,6 +51,8 @@ export const Route = createRootRoute({
     links: [
       { href: styles, rel: "stylesheet" },
       { href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
+      { href: "/manifest.webmanifest", rel: "manifest" },
       {
         as: "font",
         crossOrigin: "anonymous",
