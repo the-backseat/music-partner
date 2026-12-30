@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 test("opens a song, changes its tempo and comes back", async ({ page }) => {
   await page.goto("/tuner");
@@ -26,11 +28,23 @@ test("says so when the song does not exist", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("signing out revokes access to protected pages", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page).toHaveURL("/");
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/settings");
+  await expect(page).toHaveURL("/login");
+});
+
 test("names each page in the title of the window", async ({ page }) => {
   await page.goto("/songs/hymne-a-la-joie");
   await expect(page).toHaveTitle("Hymne à la joie · music-partner");
 
-  await page.getByRole("link", { name: "Morceaux" }).click();
+  const back = page.getByRole("link", { name: "Morceaux" });
+  await expect(back).toHaveAttribute("data-hydrated", "true");
+  await back.click();
   await expect(page).toHaveTitle("Morceaux · music-partner");
 
   await page.getByRole("button", { name: "Nouveau morceau" }).click();
@@ -50,7 +64,9 @@ test("leads back to the songs from an unknown address", async ({ page }) => {
     page.getByRole("heading", { name: "Page introuvable" })
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Voir les morceaux" }).click();
+  const back = page.getByRole("link", { name: "Voir les morceaux" });
+  await expect(back).toHaveAttribute("data-hydrated", "true");
+  await back.click();
   await expect(
     page.getByRole("heading", { name: "Mes morceaux" })
   ).toBeVisible();
