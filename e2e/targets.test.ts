@@ -28,8 +28,16 @@ test("gives every control of a new song the room of a finger", async ({
   page,
 }) => {
   await newSong(page);
-  await page.getByRole("link", { name: "Jouer ce morceau" }).click();
+
+  const play = page.getByRole("link", { name: "Jouer ce morceau" });
+
+  await play.click();
   await expect(page.getByText("pas encore de notes")).toBeVisible();
+  await expect(play).toBeHidden();
+  await expect(page.getByRole("link", { name: "Morceaux" })).toHaveAttribute(
+    "data-hydrated",
+    "true"
+  );
   expect(await tooSmall(page)).toEqual([]);
 
   await page.goBack();
