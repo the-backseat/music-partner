@@ -18,5 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["**/*.ts", "**/*.tsx", ".void/env.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".source/**/*.ts", ".void/env.d.ts"]
 }

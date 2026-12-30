@@ -1,6 +1,6 @@
 # Production on Cloudflare
 
-GitHub Actions runs the checks and builds the app. Void publishes the `app` Worker and its static assets to Workers Free. The public origin is `https://app.musicpartner.workers.dev`. Server code reads D1 through `env.DB`. Audio processing stays in the browser.
+GitHub Actions runs the checks that gate `main`, builds the app and deploys it. TanStack Source runs the same checks on every PR (`.source/workflows/ci.ts`), and never deploys. Void publishes the `app` Worker and its static assets to Workers Free. The public origin is `https://app.musicpartner.workers.dev`. Server code reads D1 through `env.DB`. Audio processing stays in the browser.
 
 ## Local development and CI
 

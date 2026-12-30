@@ -55,8 +55,9 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 - Before you start, check the open PRs for one that touches the same files.
 - Commits and PR titles follow Conventional Commits: `feat(audio): detect a held note`.
 - A behaviour change needs proof: see `.agents/skills/test-first/SKILL.md`.
-- **TanStack Source is the forge, and GitHub stays in sync.** `origin` is Source: use `src` for issues and PRs. A PR into `main` also opens on GitHub and merges there, because CI, the deploy and the branch protection are on GitHub. In a clone whose `origin` is GitHub, `gh` works as before.
-- A PR into another branch stays on Source, without CI. When it targets `main`, open it on GitHub with `src github-sync open <n>`. Source refuses a force push to a PR that was opened on GitHub: push it to the `github` remote.
+- **TanStack Source is the forge, and GitHub stays in sync.** `origin` is Source: use `src` for issues and PRs. A PR into `main` also opens on GitHub and merges there, because the deploy and the branch protection are on GitHub. In a clone whose `origin` is GitHub, `gh` works as before.
+- **CI runs on both.** `.source/workflows/ci.ts` checks every PR on Source, and `.github/workflows/ci.yml` checks the PRs into `main` again, before the merge and the deploy. Change both together. Read a failed Source run with `src run view <run> --log-failed`.
+- A PR into another branch stays on Source, and only Source checks it. When it targets `main`, open it on GitHub with `src github-sync open <n>`. Source refuses a force push to a PR that was opened on GitHub: push it to the `github` remote.
 - Specs and tickets are issues: see `docs/agents/issue-tracker.md`.
 - When a skill calls `tdd`, use `test-first`. When it calls `code-review` and your tool has none, review the diff against `main` yourself.
 - Say what you did not verify. An iPhone or a tablet you did not test on is not tested.
