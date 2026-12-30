@@ -58,7 +58,15 @@ export const Route = createRootRoute({
         type: "font/woff2",
       },
     ],
-    meta: [{ charSet: "utf-8" }, { title: "Music Partner" }],
+    meta: [
+      { charSet: "utf-8" },
+      {
+        content:
+          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
+        name: "viewport",
+      },
+      { title: "Music Partner" },
+    ],
   }),
   shellComponent: Document,
 });

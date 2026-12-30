@@ -77,7 +77,11 @@ test("opens a copied link on the same chord, and leaves in one step back", async
     page.getByRole("link", { name: "Dictionnaire" })
   ).toHaveAttribute("aria-current", "page");
 
-  const withoutScript = await browser.newContext({ javaScriptEnabled: false });
+  const withoutScript = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+
   const sent = await withoutScript.newPage();
 
   await sent.goto(page.url());
