@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { changeWay, chooseWay, newSong, openPanel } from "./editor-steps.ts";
 import { test } from "./session.ts";
 
 const FINGER = 48;
@@ -54,7 +54,7 @@ test("gives every control of a new song the room of a finger", async ({
     "Fichier",
   ] as const) {
     // oxlint-disable-next-line no-await-in-loop -- each panel replaces the one before
-    await chooseWay(page, way);
+    await changeWay(page, way);
     // oxlint-disable-next-line no-await-in-loop -- each panel replaces the one before
     expect(await tooSmall(page)).toEqual([]);
   }

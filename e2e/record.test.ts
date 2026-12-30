@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect } from "@playwright/test";
 
-import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { changeWay, chooseWay, newSong, openPanel } from "./editor-steps.ts";
 import { test } from "./session.ts";
 
 const RECORDING = "Mi La Ré Sol Si Mi Sol♯ Do♯ La Ré ";
@@ -95,7 +95,7 @@ test("stays silent while it records", async ({ browserName, page }) => {
   await chooseWay(page, "Notes");
   await page.getByRole("button", { exact: true, name: "Do" }).click();
   await page.getByRole("button", { exact: true, name: "Mi" }).click();
-  await chooseWay(page, "Guitare");
+  await changeWay(page, "Guitare");
   await listen.click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(listen).toBeDisabled();

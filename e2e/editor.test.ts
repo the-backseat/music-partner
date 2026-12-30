@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { changeWay, chooseWay, newSong, openPanel } from "./editor-steps.ts";
 import { test } from "./session.ts";
 
 test.beforeEach(async ({ page }) => {
@@ -63,7 +63,7 @@ test("changes the pitch, the length and the place of a note", async ({
 
   await page.getByRole("radio", { exact: true, name: "Blanche" }).click();
   await expect.poll(widthOfFa).toBeCloseTo(quarter * 2, 0);
-  await page.getByRole("button", { name: "Pointée" }).click();
+  await page.getByRole("switch", { name: "Pointée" }).click();
   await expect.poll(widthOfFa).toBeCloseTo(quarter * 3, 0);
 
   await page.getByRole("button", { name: "Déplacer vers la gauche" }).click();
@@ -89,7 +89,7 @@ test("adds a note of any octave and any chord", async ({ page }) => {
   await add.getByRole("button", { exact: true, name: "Si" }).click();
   await expect(page.getByText("Corde 1 · case 19")).toBeVisible();
 
-  await chooseWay(page, "Accords");
+  await changeWay(page, "Accords");
   await add.getByRole("radio", { name: "Mineur" }).click();
   await add.getByRole("button", { exact: true, name: "Lam" }).click();
   await add.getByRole("radio", { exact: true, name: "maj7" }).click();
@@ -167,7 +167,7 @@ test("adds the notes written or dictated as words", async ({ page }) => {
     .getByRole("radio");
 
   await page.getByRole("button", { exact: true, name: "Do" }).click();
-  await chooseWay(page, "Dicter");
+  await changeWay(page, "Dicter");
 
   const words = page.getByRole("textbox", { name: "Notes à ajouter" });
 
