@@ -50,10 +50,7 @@ export const Route = createRootRoute({
       { href: styles, rel: "stylesheet" },
       { href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
     ],
-    meta: [
-      { charSet: "utf-8" },
-      { title: "Music Partner" },
-    ],
+    meta: [{ charSet: "utf-8" }, { title: "Music Partner" }],
   }),
   shellComponent: Document,
 });
