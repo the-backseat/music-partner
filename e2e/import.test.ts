@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
 import { test } from "./session.ts";
 
 const ascii = (text: string) => [...new TextEncoder().encode(text)];
@@ -55,9 +56,8 @@ const choose = async (page: Page, bytes: Uint8Array) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
-  await page.getByRole("radio", { name: "Fichier" }).click();
+  await newSong(page);
+  await chooseWay(page, "Fichier");
 });
 
 test("imports a MIDI file with its tempo and its measures", async ({
@@ -69,13 +69,14 @@ test("imports a MIDI file with its tempo and its measures", async ({
 
   await choose(page, midiFile(GUITAR));
   await expect(notes).toHaveText(["Mi", "Lam", "Sol", "Fa"]);
+  await openPanel(page, "Morceau");
   await expect(
-    page.getByRole("status").filter({ hasText: /^90$/u })
+    page.getByRole("main").getByRole("status").filter({ hasText: /^90$/u })
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Annuler la modification" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: /^100$/u })
+    page.getByRole("main").getByRole("status").filter({ hasText: /^100$/u })
   ).toBeVisible();
   await page.getByRole("button", { name: "Rétablir la modification" }).click();
 
@@ -97,7 +98,9 @@ test("asks which instrument to import", async ({ page }) => {
 test("says so when a file holds no notes", async ({ page }) => {
   await choose(page, new TextEncoder().encode("not music"));
 
-  await expect(page.getByRole("alert")).toContainText("Aucune note");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Aucune note"
+  );
 });
 
 test("writes down the recording of a guitar", async ({ page }) => {
@@ -121,8 +124,12 @@ test("writes down the recording of a guitar", async ({ page }) => {
     "La",
     "Ré",
   ]);
+  await openPanel(page, "Morceau");
   await expect(
-    page.getByRole("status").filter({ hasText: /^(?:59|60|61)$/u })
+    page
+      .getByRole("main")
+      .getByRole("status")
+      .filter({ hasText: /^(?:59|60|61)$/u })
   ).toBeVisible();
 });
 
@@ -140,13 +147,15 @@ test("keeps the changes made while a recording is read", async ({ page }) => {
     };
   });
   await page.reload();
+  await chooseWay(page, "Notes");
   await page.getByRole("button", { exact: true, name: "Fa" }).click();
   await page.getByRole("button", { exact: true, name: "Sol" }).click();
-  await page.getByRole("radio", { name: "Fichier" }).click();
+  await chooseWay(page, "Fichier");
   await page
     .locator("input[type=file]")
     .setInputFiles("test/recordings/guitar-notes.wav");
   await expect(page.getByText("Lecture du fichier…")).toBeVisible();
+  await openPanel(page, "Modifier");
   await page.getByRole("button", { exact: true, name: "Supprimer" }).click();
   await page.evaluate(() => dispatchEvent(new Event("decode")));
 
@@ -173,11 +182,13 @@ test("keeps the changes made while a MIDI file is read", async ({ page }) => {
     });
   });
   await page.reload();
+  await chooseWay(page, "Notes");
   await page.getByRole("button", { exact: true, name: "Fa" }).click();
   await page.getByRole("button", { exact: true, name: "Sol" }).click();
-  await page.getByRole("radio", { name: "Fichier" }).click();
+  await chooseWay(page, "Fichier");
   await choose(page, midiFile(BASS));
   await expect(page.getByText("Lecture du fichier…")).toBeVisible();
+  await openPanel(page, "Modifier");
   await page.getByRole("button", { exact: true, name: "Supprimer" }).click();
   await page.evaluate(() => dispatchEvent(new Event("loaded")));
 

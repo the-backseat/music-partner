@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { newSong, openPanel } from "./editor-steps.ts";
 import { test } from "./session.ts";
 
 const fillStorage = async (page: Page, size: number) => {
@@ -14,22 +15,24 @@ const fillStorage = async (page: Page, size: number) => {
 };
 
 test("keeps a new song on the device until it is deleted", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await newSong(page);
+  await openPanel(page, "Morceau");
   await page.getByRole("textbox", { name: "Titre" }).fill("Ma berceuse");
   await page.getByRole("button", { name: "Ralentir" }).click();
 
   await page.reload();
+  await openPanel(page, "Morceau");
   await expect(page.getByRole("textbox", { name: "Titre" })).toHaveValue(
     "Ma berceuse"
   );
-  await expect(page.getByRole("status")).toHaveText("99");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("99");
 
   await page.getByRole("link", { name: "Jouer ce morceau" }).click();
   await expect(page.getByText("pas encore de notes")).toBeVisible();
   await page.getByRole("link", { name: "Morceaux" }).click();
 
   await page.getByRole("link", { name: "Modifier Ma berceuse" }).click();
+  await openPanel(page, "Morceau");
   await page.getByRole("button", { name: "Supprimer le morceau" }).click();
   await page.getByRole("button", { exact: true, name: "Annuler" }).click();
   await expect(page.getByRole("textbox", { name: "Titre" })).toBeVisible();
@@ -55,8 +58,8 @@ test("keeps every action on a phone screen next to a long title", async ({
     "Une chanson au titre bien trop long pour un téléphone, ".repeat(3);
 
   await page.setViewportSize({ height: 660, width: 393 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await newSong(page);
+  await openPanel(page, "Morceau");
   await page.getByRole("textbox", { name: "Titre" }).fill(title);
   await page.getByRole("link", { name: "Morceaux" }).click();
 
@@ -69,8 +72,8 @@ test("keeps every action on a phone screen next to a long title", async ({
 });
 
 test("says so when the device has no room left", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await newSong(page);
+  await openPanel(page, "Morceau");
   await page.getByRole("textbox", { name: "Titre" }).fill("Ma berceuse");
 
   await fillStorage(page, 100_000);
@@ -79,9 +82,13 @@ test("says so when the device has no room left", async ({ page }) => {
   await page
     .getByRole("textbox", { name: "Titre" })
     .fill("Ma berceuse, avec un titre bien trop long pour la place qui reste");
-  await expect(page.getByRole("alert")).toContainText("pas gardé");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "pas gardé"
+  );
 
   await page.getByRole("link", { name: "Morceaux" }).click();
   await page.getByRole("button", { name: "Nouveau morceau" }).click();
-  await expect(page.getByRole("alert")).toContainText("refuse de garder");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "refuse de garder"
+  );
 });

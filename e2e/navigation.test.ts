@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { openPanel } from "./editor-steps.ts";
 import { test } from "./session.ts";
 
 test("opens a song, changes its tempo and comes back", async ({ page }) => {
@@ -48,6 +49,7 @@ test("names each page in the title of the window", async ({ page }) => {
   await expect(page).toHaveTitle("Morceaux · music-partner");
 
   await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await openPanel(page, "Morceau");
   await page.getByRole("textbox", { name: "Titre" }).fill("Ma berceuse");
   await expect(page).toHaveTitle("Modifier le morceau · music-partner");
 
