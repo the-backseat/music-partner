@@ -42,7 +42,9 @@ test("names each page in the title of the window", async ({ page }) => {
   await page.goto("/songs/hymne-a-la-joie");
   await expect(page).toHaveTitle("Hymne à la joie · music-partner");
 
-  await page.getByRole("link", { name: "Morceaux" }).click();
+  const back = page.getByRole("link", { name: "Morceaux" });
+  await expect(back).toHaveAttribute("data-hydrated", "true");
+  await back.click();
   await expect(page).toHaveTitle("Morceaux · music-partner");
 
   await page.getByRole("button", { name: "Nouveau morceau" }).click();
@@ -62,7 +64,9 @@ test("leads back to the songs from an unknown address", async ({ page }) => {
     page.getByRole("heading", { name: "Page introuvable" })
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Voir les morceaux" }).click();
+  const back = page.getByRole("link", { name: "Voir les morceaux" });
+  await expect(back).toHaveAttribute("data-hydrated", "true");
+  await back.click();
   await expect(
     page.getByRole("heading", { name: "Mes morceaux" })
   ).toBeVisible();
