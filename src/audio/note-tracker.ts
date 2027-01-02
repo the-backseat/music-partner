@@ -4,7 +4,6 @@ import { midiFromFrequency } from "#/music/pitch.ts";
 const SILENCE = 0.005;
 const ATTACK_RATIO = 2;
 const FAINTEST_PLUCK = 0.003;
-const RINGING_DECAY = 0.9;
 const STEADY_READINGS = 8;
 const LONGEST_HOLE = 0.05;
 
@@ -25,7 +24,8 @@ export interface NoteTracking {
   readonly brightness: number;
   /** Recent peak brightness sustained across two readings. */
   readonly ringing: number;
-  readonly previousRinging: number;
+  /** Brightness before the current rise began. */
+  readonly brightnessBaseline: number;
   /** When the last sound came, however faint. */
   readonly soundAt: number;
   /** The note this reading made certain, if any. */
@@ -41,7 +41,7 @@ export const SILENT: NoteTracking = {
   inHole: false,
   brightness: 0,
   ringing: 0,
-  previousRinging: 0,
+  brightnessBaseline: 0,
   soundAt: 0,
   started: undefined,
   steadyReadings: 0,
@@ -55,10 +55,21 @@ const isAttack = (
   const plucked =
     before.current !== undefined &&
     sustainedBrightness >
-      Math.max(before.previousRinging, FAINTEST_PLUCK) * ATTACK_RATIO;
+      Math.max(before.brightnessBaseline, FAINTEST_PLUCK) * ATTACK_RATIO;
 
   return plucked || level > Math.max(before.envelope, SILENCE) * ATTACK_RATIO;
 };
+
+const baselineAfter = (
+  before: NoteTracking,
+  sustainedBrightness: number,
+  attacked: boolean
+) =>
+  before.current !== undefined &&
+  !attacked &&
+  sustainedBrightness >= before.ringing
+    ? Math.min(before.ringing, before.brightnessBaseline)
+    : before.ringing;
 
 /** Follows the notes played, one reading after the other. */
 export const trackNote = (
@@ -102,10 +113,13 @@ export const trackNote = (
     envelope,
     inHole: hole,
     brightness: before.inHole ? 0 : brightness,
-    previousRinging: before.ringing,
+    brightnessBaseline: baselineAfter(before, sustainedBrightness, attacked),
     ringing: hole
       ? before.ringing
-      : Math.max(sustainedBrightness, before.ringing * RINGING_DECAY),
+      : Math.max(
+          sustainedBrightness,
+          before.ringing * DECAY_ACROSS_LOWEST_PERIOD
+        ),
     soundAt: level === 0 ? before.soundAt : time,
     started,
     steadyReadings,
