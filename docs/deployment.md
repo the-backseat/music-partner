@@ -1,6 +1,6 @@
 # Production on Cloudflare
 
-GitHub Actions runs the checks and builds the app. Void publishes the `app` Worker and its static assets to Workers Free. The public origin is `https://app.musicpartner.workers.dev`. Server code reads D1 through `env.DB`. Audio processing stays in the browser.
+GitHub Actions runs the checks and builds the app. Void publishes the `app` Worker and its static assets to Workers Free. The public origin is `https://musicpartner.notargiacomo.fr`. Server code reads D1 through `env.DB`. Audio processing stays in the browser.
 
 ## Local development and CI
 
@@ -27,7 +27,7 @@ The first migration creates user, session, account and verification. Add migrati
 
 The account owner performs the first publication once, from one clean checkout of the reviewed revision. Obtain approval before publishing. Keep pushes to main on hold during setup. These steps create an empty schema. Recovering existing data requires a separate backup or access to the original D1 database.
 
-1. Choose Workers Free and register a workers.dev subdomain in Cloudflare. Confirm that the Worker name is available. For a new account, move the tracked `void.lock.json` outside a dedicated checkout before connecting. Keep the original for recovery. Check the account and Worker name before making any change. An exported API token or global key overrides the interactive login.
+1. Choose Workers Free and confirm that the Cloudflare account manages the `notargiacomo.fr` zone. Confirm that the Worker name is available. For a new account, move the tracked `void.lock.json` outside a dedicated checkout before connecting. Keep the original for recovery. Check the account and Worker name before making any change. An exported API token or global key overrides the interactive login.
 2. Run `vp install` and `vp run ready`. Connect Void to the deployment account.
 
    ```sh
@@ -35,7 +35,7 @@ The account owner performs the first publication once, from one clean checkout o
    vp exec void cloudflare status
    ```
 
-3. Set all four required values on the draft Worker. Generate a random 32-byte secret in a password manager and enter the full HTTPS origin at the second prompt. Keep recovery copies in the owner's password manager. Register `https://app.musicpartner.workers.dev/api/auth/callback/google` as a redirect URI for the Google web client. Enter its ID and secret at the last two prompts.
+3. Set all four required values on the draft Worker. Generate a random 32-byte secret in a password manager and enter `https://musicpartner.notargiacomo.fr` at the second prompt. Keep recovery copies in the owner's password manager. Register `https://musicpartner.notargiacomo.fr/api/auth/callback/google` as a redirect URI for the Google web client. Enter its ID and secret at the last two prompts.
 
    ```sh
    vp exec void secret put BETTER_AUTH_SECRET
@@ -45,19 +45,19 @@ The account owner performs the first publication once, from one clean checkout o
    vp exec void secret list
    ```
 
-4. Publish using an owner session with Workers Admin and D1 edit access. Void provisions the DB binding, applies SQL migrations and records the resource identifiers in `void.lock.json`. Check the Worker binding against the D1 ID in the dashboard. Review and commit the regenerated lock on the setup branch. If provisioning partially succeeds, keep the lock and inspect existing resources before retrying.
+4. Publish using an owner session with Workers Admin, D1 edit access and Workers Routes Write for the `notargiacomo.fr` zone. Void provisions the DB binding, applies SQL migrations and records the resource identifiers in `void.lock.json`. Check the Worker binding against the D1 ID in the dashboard. Review and commit the regenerated lock on the setup branch. If provisioning partially succeeds, keep the lock and inspect existing resources before retrying.
 
    ```sh
    vp exec void deploy --platform cloudflare
-   CLOUDFLARE_WORKERS_SUBDOMAIN=musicpartner bash .github/scripts/smoke.sh
    ```
 
-5. In GitHub, create the `production` environment under Settings → Environments. Restrict deployments to the branch `main`. Leave manual approval off. Configure the following values before merging the workflow. Use the bare subdomain without the Worker name or domain suffix.
+   Void uses the custom domain declared in `void.config.ts` for readiness checks at `https://musicpartner.notargiacomo.fr/__void/ready`. Both workers.dev and preview URLs are disabled. Once the deployment succeeds, verify the public site.
 
-| Environment setting | Kind | Value |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Secret | Dedicated account-scoped deployment token with Workers Editor and D1 edit access |
-| `CLOUDFLARE_WORKERS_SUBDOMAIN` | Variable | Bare label such as `musicpartner` |
+   ```sh
+   bash .github/scripts/smoke.sh
+   ```
+
+5. In GitHub, create the `production` environment under Settings → Environments. Restrict deployments to the branch `main`. Leave manual approval off. Set `CLOUDFLARE_API_TOKEN` as an environment secret before merging the workflow. Use a dedicated account-scoped deployment token with Workers Editor, D1 edit access and Workers Routes Write for the `notargiacomo.fr` zone.
 
 The workflow sets `CLOUDFLARE_ACCOUNT_ID` from `resolved.account_id` in the checked-out `void.lock.json`. Review changes to the account, Worker and D1 identifiers before merging. Check the entire file, including the serialized configuration in `text`, for credentials before committing. Keep generated `.void-wrangler.jsonc` out of Git.
 
@@ -72,8 +72,8 @@ The final step retries HTTPS checks for the redirect to `/login`, the Google sig
 ## Diagnose an incident
 
 - **No publication** — Inspect the Actions run for a failed check, a newer revision, a documentation-only diff or a missing environment setting. After correcting configuration, rerun failed jobs for the current revision.
-- **Deploy error** — Check token scope, account ID, remote secret names, workers.dev subdomain and lock. Inspect migration status before retrying. Never point production at an empty replacement DB to clear an error.
+- **Deploy error** — Check token scope, account ID, remote secret names, custom domain routing and lock. Inspect migration status before retrying. Never point production at an empty replacement DB to clear an error.
 - **Unhealthy site** — Check the active version and Workers metrics for CPU limits and errors. Test the home page and health route separately. For a 503 check DB binding, schema and D1 quotas. Avoid logging credentials or user data. Pause merges while diagnosing and ship a reviewed correction through main.
-- **Lost infrastructure** — Recover access and the saved resource references first. If rebuilding, repeat the bootstrap above, recover data separately, verify HTTPS and D1, then switch the GitHub environment. A new subdomain changes the public URL and BETTER_AUTH_URL. A fresh schema alone cannot recover user data. This procedure does not provide automatic failover.
+- **Lost infrastructure** — Recover access and the saved resource references first. If rebuilding, repeat the bootstrap above, recover data separately, verify HTTPS and D1, then switch the GitHub environment. If the public domain changes, update `void.config.ts`, `BETTER_AUTH_URL`, the Google redirect URI and the smoke test origin. A fresh schema alone cannot recover user data. This procedure does not provide automatic failover.
 
 Check current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) before rebuilding. On Free, monitor the 10 ms CPU budget per request, 100,000 daily Worker requests, 500 MB per database and account-wide daily allowances of 5 million rows read and 100,000 written. [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) covers seven days on Free while the original database remains accessible.

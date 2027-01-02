@@ -6,7 +6,7 @@ export default defineConfig({
     compatibility_flags: ["nodejs_compat"],
     name: "app",
     preview_urls: false,
-    routes: [],
-    workers_dev: true,
+    routes: [{ pattern: "musicpartner.notargiacomo.fr", custom_domain: true }],
+    workers_dev: false,
   },
 });
