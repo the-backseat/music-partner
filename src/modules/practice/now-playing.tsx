@@ -25,7 +25,8 @@ const Verdict = ({ heard, song }: VerdictProps) => (
       <>
         <CheckIcon aria-hidden className="size-14" strokeWidth={4} />
         <span className="sr-only">
-          Bonne note&nbsp;: {heardName(song, heard)}
+          {"chord" in heard ? "Bon accord" : "Bonne note"}&nbsp;:{" "}
+          {heardName(song, heard)}
         </span>
       </>
     )}

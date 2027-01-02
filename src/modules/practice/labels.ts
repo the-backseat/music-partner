@@ -1,4 +1,4 @@
-import type { HeardNote } from "#/audio/follow-song.ts";
+import type { Heard } from "#/audio/follow-song.ts";
 import { chordName } from "#/modules/guitar/labels.ts";
 import { midiAt } from "#/music/guitar/tuning.ts";
 import { noteName } from "#/music/pitch.ts";
@@ -15,7 +15,12 @@ export const eventName = (song: Song, event: SongEvent) => {
 };
 
 /** The note heard, with what to change when only the octave is wrong. */
-export const heardName = (song: Song, { index, midi }: HeardNote) => {
+export const heardName = (song: Song, heard: Heard) => {
+  if ("chord" in heard) {
+    return chordName(heard.chord);
+  }
+
+  const { index, midi } = heard;
   const name = noteName(midi);
   const event = song.events[index];
 

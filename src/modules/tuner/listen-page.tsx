@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { openMicrophone } from "#/audio/microphone.ts";
 import type { Microphone } from "#/audio/microphone.ts";
-import { SILENT, trackNote } from "#/audio/note-tracker.ts";
-import type { HeardNote } from "#/audio/note-tracker.ts";
+import { QUIET, trackPlaying } from "#/audio/playing.ts";
 import { Button } from "#/components/ui/button.tsx";
+import { chordName } from "#/modules/guitar/labels.ts";
 import { noteName, octave } from "#/music/pitch.ts";
 
 type Status = "off" | "opening" | "listening" | "measuring" | "refused";
@@ -13,7 +13,7 @@ type Status = "off" | "opening" | "listening" | "measuring" | "refused";
 type RoundTrip = number | "unheard" | undefined;
 
 const MESSAGES: Record<Status, string> = {
-  listening: "J’écoute\u00A0: joue une note à la fois.",
+  listening: "J’écoute\u00A0: joue une note ou un accord.",
   measuring: "Mesure en cours\u00A0: ne joue pas, laisse le son sortir.",
   off: "Rien n’est enregistré\u00A0: le son reste sur ton appareil.",
   opening: "Autorise le micro dans ton navigateur.",
@@ -37,9 +37,9 @@ const roundTripText = (roundTrip: RoundTrip) => {
 export const ListenPage = () => {
   const hydrated = useHydrated();
   const microphone = useRef<Microphone>(undefined);
-  const tracking = useRef(SILENT);
+  const tracking = useRef(QUIET);
   const [status, setStatus] = useState<Status>("off");
-  const [note, setNote] = useState<HeardNote>();
+  const [note, setNote] = useState<{ name: string; delay: number }>();
   const [roundTrip, setRoundTrip] = useState<RoundTrip>();
 
   useEffect(
@@ -52,13 +52,20 @@ export const ListenPage = () => {
   const start = async () => {
     setStatus("opening");
 
-    tracking.current = SILENT;
+    tracking.current = QUIET;
 
     const opened = await openMicrophone((reading) => {
-      tracking.current = trackNote(tracking.current, reading);
+      tracking.current = trackPlaying(tracking.current, reading);
 
       if (tracking.current.started !== undefined) {
-        setNote(tracking.current.started);
+        const strike = tracking.current.started;
+        setNote({
+          name:
+            "chord" in strike
+              ? chordName(strike.chord.name)
+              : `${noteName(strike.midi)}${octave(strike.midi)}`,
+          delay: reading.time - strike.at,
+        });
       }
     });
 
@@ -88,10 +95,12 @@ export const ListenPage = () => {
   return (
     <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
       <h1 className="text-2xl font-semibold">Test du micro</h1>
-      <p aria-live="polite" className="text-8xl font-bold" data-testid="note">
-        {note === undefined
-          ? "–"
-          : `${noteName(note.midi)}${octave(note.midi)}`}
+      <p
+        aria-live="polite"
+        className="text-5xl font-bold sm:text-7xl"
+        data-testid="note"
+      >
+        {note?.name ?? "–"}
       </p>
       <output>{MESSAGES[status]}</output>
       <div className="flex flex-wrap justify-center gap-3">
@@ -118,7 +127,7 @@ export const ListenPage = () => {
       </div>
       <dl className="grid gap-4 text-sm">
         <div>
-          <dt>De l’attaque à la note reconnue</dt>
+          <dt>De l’attaque à la reconnaissance</dt>
           <dd className="text-lg tabular-nums" data-testid="delay">
             {note === undefined ? "–" : milliseconds(note.delay)}
           </dd>

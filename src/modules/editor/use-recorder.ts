@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 
 import { openMicrophone } from "#/audio/microphone.ts";
-import { SILENT, trackNote } from "#/audio/note-tracker.ts";
-import { struckNote } from "#/audio/transcribe.ts";
-import type { StruckNote } from "#/audio/transcribe.ts";
+import { appendStrike, QUIET, trackPlaying } from "#/audio/playing.ts";
+import type { Strike } from "#/audio/transcribe.ts";
 
 type Status = "off" | "opening" | "recording" | "refused";
 
 /** Keeps the notes heard by the microphone, never the sound itself. */
 export const useRecorder = () => {
   const session = useRef<AbortController>(undefined);
-  const tracking = useRef(SILENT);
+  const tracking = useRef(QUIET);
   const [status, setStatus] = useState<Status>("off");
-  const [struck, setStruck] = useState<readonly StruckNote[]>([]);
+  const [struck, setStruck] = useState<readonly Strike[]>([]);
 
   useEffect(
     () => () => {
@@ -24,21 +23,19 @@ export const useRecorder = () => {
   const start = async () => {
     const controller = new AbortController();
     const { signal } = controller;
-    const notes: StruckNote[] = [];
 
     session.current = controller;
-    tracking.current = SILENT;
+    tracking.current = QUIET;
     setStruck([]);
     setStatus("opening");
 
     const microphone = await openMicrophone((reading) => {
-      tracking.current = trackNote(tracking.current, reading);
+      tracking.current = trackPlaying(tracking.current, reading);
 
-      const note = struckNote(tracking.current, notes.at(-1));
+      const note = tracking.current.started;
 
       if (note !== undefined && !signal.aborted) {
-        notes.push(note);
-        setStruck([...notes]);
+        setStruck((notes) => appendStrike(notes, note));
       }
     });
 
