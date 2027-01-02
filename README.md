@@ -23,4 +23,4 @@ See [Production on Cloudflare](docs/deployment.md) for deployment and recovery.
 
 ## Before committing
 
-Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) on your PATH (`brew install gitleaks` on macOS). The pre-commit hook installed by `vp install` runs `vp staged`, then scans staged changes for secrets. It blocks the commit if Gitleaks is missing or finds a secret.
+Install [Betterleaks v2](https://github.com/betterleaks/betterleaks) on your PATH (`brew install betterleaks` on macOS). The pre-commit hook installed by `vp install` runs `vp staged`, then scans staged changes for secrets. It blocks the commit if Betterleaks is missing or finds a secret.
