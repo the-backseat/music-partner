@@ -7,8 +7,10 @@ const FULL_SCALE = 32_768;
 export const RATE = 22_050;
 
 /** One second for each note: see `test/recordings/README.md`. */
-export const readRecording = () => {
-  const bytes = readFileSync("test/recordings/guitar-notes.wav");
+export const readRecording = (
+  instrument: "guitar-notes" | "alto-sax" = "guitar-notes"
+) => {
+  const bytes = readFileSync(`test/recordings/${instrument}.wav`);
 
   return Float32Array.from(
     { length: (bytes.length - HEADER_BYTES) / SAMPLE_BYTES },

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
 import { authClient } from "#/modules/auth/client.ts";
+import { InstrumentPicker } from "#/modules/instrument/preference.tsx";
 
 export const AccountPage = () => {
   const [failed, setFailed] = useState(false);
@@ -25,6 +26,8 @@ export const AccountPage = () => {
   return (
     <main className="grid justify-items-start gap-4 p-6">
       <h1 className="text-2xl font-semibold">Réglages</h1>
+      <h2 className="text-lg font-semibold">Instrument sur cet appareil</h2>
+      <InstrumentPicker />
       <p className="text-muted-foreground">
         Vos morceaux restent sur cet appareil après la déconnexion.
       </p>

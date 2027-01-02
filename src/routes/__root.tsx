@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from "react";
 
 import font from "#/fonts/atkinson-hyperlegible-next.woff2?url";
+import { InstrumentProvider } from "#/modules/instrument/preference.tsx";
 import { hasSession } from "#/server/session.ts";
 
 import styles from "#/styles.css?url";
@@ -27,7 +28,7 @@ const Document = ({ children }: { children: ReactNode }) => (
       />
     </head>
     <body>
-      {children}
+      <InstrumentProvider>{children}</InstrumentProvider>
       <Scripts />
     </body>
   </html>
