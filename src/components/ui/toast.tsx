@@ -1,10 +1,14 @@
 import {
   ToastAction as ToastActionPrimitive,
+  ToastClose as ToastClosePrimitive,
+  ToastDescription as ToastDescriptionPrimitive,
   Toast as ToastPrimitive,
   ToastRegion as ToastRegionPrimitive,
   ToastTitle as ToastTitlePrimitive,
   createToaster as createToasterPrimitive,
 } from "@ui-sdk/react/toast";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 
@@ -33,17 +37,26 @@ const ToastRegion = ({
   />
 );
 
+const variants = cva(
+  "bg-popover text-popover-foreground border-input flex rounded-xl border shadow-lg transition-opacity select-none data-ending-style:opacity-0 data-starting-style:opacity-0",
+  {
+    defaultVariants: { variant: "line" },
+    variants: {
+      variant: {
+        card: "short:max-w-2xl max-w-md flex-col gap-3 p-4 **:data-[slot=toast-title]:text-lg **:data-[slot=toast-title]:font-semibold",
+        line: "items-center gap-2 p-1 pl-4",
+      },
+    },
+  }
+);
+
+/** A `line` has its button beside its text. A `card` has a few sentences, and its buttons below. */
 const Toast = ({
   className,
+  variant,
   ...props
-}: ComponentProps<typeof ToastPrimitive>) => (
-  <ToastPrimitive
-    className={cn(
-      "bg-popover text-popover-foreground border-input flex items-center gap-2 rounded-xl border p-1 pl-4 shadow-lg transition-opacity select-none data-ending-style:opacity-0 data-starting-style:opacity-0",
-      className
-    )}
-    {...props}
-  />
+}: ComponentProps<typeof ToastPrimitive> & VariantProps<typeof variants>) => (
+  <ToastPrimitive className={cn(variants({ variant }), className)} {...props} />
 );
 
 const ToastTitle = ({
@@ -53,6 +66,16 @@ const ToastTitle = ({
   <ToastTitlePrimitive className={cn("min-w-0", className)} {...props} />
 );
 
+const ToastDescription = ({
+  className,
+  ...props
+}: ComponentProps<typeof ToastDescriptionPrimitive>) => (
+  <ToastDescriptionPrimitive
+    className={cn("text-muted-foreground whitespace-pre-line", className)}
+    {...props}
+  />
+);
+
 const ToastAction = (props: ComponentProps<typeof ToastActionPrimitive>) => (
   <ToastActionPrimitive
     render={<Button className="underline" variant="ghost" />}
@@ -60,4 +83,16 @@ const ToastAction = (props: ComponentProps<typeof ToastActionPrimitive>) => (
   />
 );
 
-export { createToaster, Toast, ToastAction, ToastRegion, ToastTitle };
+const ToastClose = (props: ComponentProps<typeof ToastClosePrimitive>) => (
+  <ToastClosePrimitive render={<Button variant="ghost" />} {...props} />
+);
+
+export {
+  createToaster,
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+};

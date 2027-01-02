@@ -1,10 +1,11 @@
 import { MicIcon, SquareIcon, Volume2Icon } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 
 import type { Heard } from "#/audio/follow-song.ts";
 import { Button } from "#/components/ui/button.tsx";
 import { GuitarView } from "#/modules/guitar/guitar-view.tsx";
 import type { GuitarStep } from "#/modules/guitar/guitar-view.tsx";
+import { late } from "#/modules/layout/late.ts";
 import { BackToSongs } from "#/modules/practice/back-to-songs.tsx";
 import { NowPlaying } from "#/modules/practice/now-playing.tsx";
 import { SongStrip } from "#/modules/practice/song-strip.tsx";
@@ -18,6 +19,12 @@ import {
   positionsOf,
 } from "#/music/song/song.ts";
 import type { Song } from "#/music/song/song.ts";
+
+const InstallOffer = late(async () => {
+  const offer = await import("#/modules/install/install-offer.tsx");
+
+  return offer.InstallOffer;
+});
 
 const positionsAt = (song: Song, index: number) => {
   const event = song.events[index];
@@ -85,14 +92,21 @@ export const PracticePage = ({ song }: { readonly song: Song }) => {
           />
         </div>
       </div>
-      <SongStrip
-        disabled={!ready || activity === "opening"}
-        index={index}
-        measures={measures}
-        onIndexChange={goTo}
-        right={right}
-        song={song}
-      />
+      <div className="[anchor-name:--toast]">
+        <SongStrip
+          disabled={!ready || activity === "opening"}
+          index={index}
+          measures={measures}
+          onIndexChange={goTo}
+          right={right}
+          song={song}
+        />
+      </div>
+      {activity === "finished" && (
+        <Suspense fallback={null}>
+          <InstallOffer />
+        </Suspense>
+      )}
       {activity === "refused" && (
         <p className="text-destructive" role="alert">
           Le micro n’est pas accessible. Autorise-le pour ce site, puis
