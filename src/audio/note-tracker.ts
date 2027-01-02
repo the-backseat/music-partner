@@ -3,6 +3,8 @@ import { midiFromFrequency } from "#/music/pitch.ts";
 
 const SILENCE = 0.005;
 const ATTACK_RATIO = 2;
+const FAINTEST_PLUCK = 0.003;
+const RINGING_DECAY = 0.9;
 const STEADY_READINGS = 8;
 const LONGEST_HOLE = 0.05;
 
@@ -19,6 +21,11 @@ export interface NoteTracking {
   readonly candidate: number | undefined;
   readonly current: number | undefined;
   readonly envelope: number;
+  readonly inHole: boolean;
+  readonly brightness: number;
+  /** Recent peak brightness sustained across two readings. */
+  readonly ringing: number;
+  readonly previousRinging: number;
   /** When the last sound came, however faint. */
   readonly soundAt: number;
   /** The note this reading made certain, if any. */
@@ -31,17 +38,36 @@ export const SILENT: NoteTracking = {
   candidate: undefined,
   current: undefined,
   envelope: 0,
+  inHole: false,
+  brightness: 0,
+  ringing: 0,
+  previousRinging: 0,
   soundAt: 0,
   started: undefined,
   steadyReadings: 0,
 };
 
+const isAttack = (
+  before: NoteTracking,
+  level: number,
+  sustainedBrightness: number
+) => {
+  const plucked =
+    before.current !== undefined &&
+    sustainedBrightness >
+      Math.max(before.previousRinging, FAINTEST_PLUCK) * ATTACK_RATIO;
+
+  return plucked || level > Math.max(before.envelope, SILENCE) * ATTACK_RATIO;
+};
+
 /** Follows the notes played, one reading after the other. */
 export const trackNote = (
   before: NoteTracking,
-  { frequency, level, time }: Reading
+  { brightness, frequency, level, time }: Reading
 ): NoteTracking => {
-  const attacked = level > Math.max(before.envelope, SILENCE) * ATTACK_RATIO;
+  const sustainedBrightness = Math.min(before.brightness, brightness);
+
+  const attacked = isAttack(before, level, sustainedBrightness);
 
   // WARNING: a microphone is never at zero: the browser ran out of sound. Let the envelope fall and a string that rings on seems struck again.
   const hole = level === 0 && time - before.soundAt < LONGEST_HOLE;
@@ -53,7 +79,8 @@ export const trackNote = (
   const silent = envelope < SILENCE;
   const fresh = attacked || silent;
   const attackedAt = attacked ? time : before.attackedAt;
-  const current = fresh ? undefined : before.current;
+  const released = envelope < SILENCE / 2;
+  const current = attacked || released ? undefined : before.current;
 
   const candidate = frequency === 0 ? undefined : midiFromFrequency(frequency);
 
@@ -73,6 +100,12 @@ export const trackNote = (
     candidate,
     current: started?.midi ?? current,
     envelope,
+    inHole: hole,
+    brightness: before.inHole ? 0 : brightness,
+    previousRinging: before.ringing,
+    ringing: hole
+      ? before.ringing
+      : Math.max(sustainedBrightness, before.ringing * RINGING_DECAY),
     soundAt: level === 0 ? before.soundAt : time,
     started,
     steadyReadings,

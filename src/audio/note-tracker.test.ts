@@ -71,6 +71,50 @@ describe("notes heard in a real guitar recording", () => {
     expect(heard.map(({ midi }) => midi)).toStrictEqual(PLAYED_IN_RECORDING);
   });
 
+  it("hears a fading note held beyond a whole note only once", () => {
+    const recordedE4 = recorded(5);
+
+    const fadingE2 = spedUp(recordedE4, -24).map(
+      (sample, index) => sample * Math.exp(-index / RATE)
+    );
+
+    expect(listenTo(fadingE2, RATE).map(({ midi }) => midi)).toStrictEqual([
+      40,
+    ]);
+  });
+
+  it.each(
+    PLAYED_IN_RECORDING.flatMap((midi, second) =>
+      [
+        { count: 8, seconds: 0.11 },
+        { count: 8, seconds: 0.125 },
+        { count: 3, seconds: 0.25 },
+        { count: 3, seconds: 0.3 },
+      ].map(({ count, seconds }) => ({ count, midi, second, seconds }))
+    )
+  )(
+    "hears repeated plucks of $midi $seconds s apart while the string still rings",
+    ({ count, midi, second, seconds }) => {
+      const note = recorded(second);
+      const gap = Math.round(RATE * seconds);
+
+      const lastPluck = (count - 1) * gap;
+      const length = lastPluck + Math.max(gap, Math.round(RATE * 0.2));
+
+      const samples = Float32Array.from({ length }, (_, index) => {
+        const offset = index < lastPluck ? index % gap : index - lastPluck;
+        const previous = index < gap ? 0 : (note[gap + offset] ?? 0);
+        const fade = Math.max(0, 1 - offset / (RATE * 0.04));
+
+        return (note[offset] ?? 0) + previous * fade;
+      });
+
+      expect(
+        listenTo(samples, RATE).map(({ midi: heard }) => heard)
+      ).toStrictEqual(Array.from({ length: count }, () => midi));
+    }
+  );
+
   it.each([
     { at: 0.1, seconds: 0.02 },
     { at: 0.15, seconds: 0.02 },
