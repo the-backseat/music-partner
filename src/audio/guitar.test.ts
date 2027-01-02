@@ -29,7 +29,7 @@ const spedUp = (samples: Float32Array, semitones: number) => {
 };
 
 const recorded = (second: number) =>
-  readRecording().subarray(second * RATE, (second + 1) * RATE);
+  readRecording("guitar-notes").subarray(second * RATE, (second + 1) * RATE);
 
 const withHoles = (
   notes: readonly Float32Array[],
@@ -66,7 +66,7 @@ const playOdeToJoy = () =>
 
 describe("notes heard in a real guitar recording", () => {
   it("hears each note of a real guitar once, with none missed or invented", () => {
-    const heard = listenTo(readRecording(), RATE);
+    const heard = listenTo(readRecording("guitar-notes"), RATE);
 
     expect(heard.map(({ midi }) => midi)).toStrictEqual(PLAYED_IN_RECORDING);
   });
@@ -96,7 +96,7 @@ describe("notes heard in a real guitar recording", () => {
   it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])(
     "hears a real D5 sped up by %i semitones, up to fret 19",
     (semitones) => {
-      const note = readRecording().subarray(D5_SECOND * RATE);
+      const note = readRecording("guitar-notes").subarray(D5_SECOND * RATE);
       const heard = listenTo(spedUp(note, semitones), RATE);
 
       expect(heard.map(({ midi }) => midi)).toStrictEqual([D5 + semitones]);
@@ -105,7 +105,7 @@ describe("notes heard in a real guitar recording", () => {
 
   it("recognises each note within 120 ms of its attack", () => {
     const slowest = Math.max(
-      ...listenTo(readRecording(), RATE).map(({ delay }) => delay)
+      ...listenTo(readRecording("guitar-notes"), RATE).map(({ delay }) => delay)
     );
 
     expect(slowest).toBeLessThan(0.12);

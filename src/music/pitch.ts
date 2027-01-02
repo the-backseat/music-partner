@@ -23,7 +23,19 @@ export const midiFromFrequency = (frequency: number) =>
 export const frequencyOf = (midi: number) =>
   A4_FREQUENCY * 2 ** ((midi - A4_MIDI) / SEMITONES);
 
-export const noteName = (midi: number) => NAMES[midi % SEMITONES] ?? "";
+const FLATS = new Map([
+  [1, "Ré♭"],
+  [3, "Mi♭"],
+  [8, "La♭"],
+  [10, "Si♭"],
+]);
+
+export const noteName = (midi: number, flats = false) => {
+  const pitch = midi % SEMITONES;
+  const name = NAMES[pitch] ?? "";
+
+  return flats ? (FLATS.get(pitch) ?? name) : name;
+};
 
 /** The octave in scientific notation: the low E string of a guitar is 2. */
 export const octave = (midi: number) => Math.floor(midi / SEMITONES) - 1;

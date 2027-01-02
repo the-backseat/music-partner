@@ -6,7 +6,11 @@ import type { Microphone } from "#/audio/microphone.ts";
 import { SILENT, trackNote } from "#/audio/note-tracker.ts";
 import type { HeardNote } from "#/audio/note-tracker.ts";
 import { Button } from "#/components/ui/button.tsx";
-import { noteName, octave } from "#/music/pitch.ts";
+import {
+  InstrumentPicker,
+  useInstrument,
+} from "#/modules/instrument/preference.tsx";
+import { pitchLabel, writtenPitch } from "#/music/instrument.ts";
 
 type Status = "off" | "opening" | "listening" | "measuring" | "refused";
 
@@ -38,6 +42,8 @@ export const ListenPage = () => {
   const hydrated = useHydrated();
   const microphone = useRef<Microphone>(undefined);
   const tracking = useRef(SILENT);
+  const { instrument } = useInstrument();
+  const transposes = instrument.writtenOffset !== 0;
   const [status, setStatus] = useState<Status>("off");
   const [note, setNote] = useState<HeardNote>();
   const [roundTrip, setRoundTrip] = useState<RoundTrip>();
@@ -86,13 +92,23 @@ export const ListenPage = () => {
   const open = status === "listening" || status === "measuring";
 
   return (
-    <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
+    <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-5 p-6 text-center">
       <h1 className="text-2xl font-semibold">Test du micro</h1>
-      <p aria-live="polite" className="text-8xl font-bold" data-testid="note">
-        {note === undefined
-          ? "–"
-          : `${noteName(note.midi)}${octave(note.midi)}`}
-      </p>
+      <InstrumentPicker />
+      <div aria-live="polite" aria-atomic="true">
+        {transposes && <p>Note écrite</p>}
+        <p className="text-8xl font-bold" data-testid="note">
+          {note === undefined
+            ? "–"
+            : pitchLabel(instrument, writtenPitch(instrument, note.midi))}
+        </p>
+        {transposes && (
+          <p>
+            Son réel :{" "}
+            {note === undefined ? "–" : pitchLabel(instrument, note.midi)}
+          </p>
+        )}
+      </div>
       <output>{MESSAGES[status]}</output>
       <div className="flex flex-wrap justify-center gap-3">
         <Button
