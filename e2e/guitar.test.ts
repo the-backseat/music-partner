@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 
-import { microphoneRecording } from "./microphone.ts";
+import { configureMicrophone } from "./microphone.ts";
 import { test } from "./session.ts";
 
-test.use(microphoneRecording("guitar-notes"));
+configureMicrophone("guitar-notes");
 
 const PLAYED = [
   "Mi2",
@@ -18,12 +18,7 @@ const PLAYED = [
   "Ré5",
 ];
 
-test("shows each guitar note played into the microphone", async ({
-  browserName,
-  page,
-}) => {
-  test.skip(browserName !== "chromium", "only Chromium plays a file as a mic");
-
+test("shows each guitar note played into the microphone", async ({ page }) => {
   await page.goto("/tuner");
   await expect(page.getByRole("radio", { name: "Guitare" })).toBeChecked();
   await page.getByRole("button", { name: "Écouter" }).click();

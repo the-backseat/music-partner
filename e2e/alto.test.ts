@@ -1,16 +1,11 @@
 import { expect } from "@playwright/test";
 
-import { microphoneRecording } from "./microphone.ts";
+import { configureMicrophone } from "./microphone.ts";
 import { test } from "./session.ts";
 
-test.use(microphoneRecording("alto-sax"));
+configureMicrophone("alto-sax");
 
-test("shows the written alto note and its concert pitch", async ({
-  browserName,
-  page,
-}) => {
-  test.skip(browserName !== "chromium", "only Chromium plays a file as a mic");
-
+test("shows the written alto note and its concert pitch", async ({ page }) => {
   await page.goto("/tuner");
   await page.getByRole("radio", { name: "Saxophone alto" }).click();
   await page.getByRole("button", { name: "Écouter" }).click();
