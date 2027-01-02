@@ -1,4 +1,5 @@
 import type { NoteTracking } from "#/audio/note-tracker.ts";
+import type { Fingering } from "#/music/guitar/chords.ts";
 import type { Tuning } from "#/music/guitar/tuning.ts";
 import {
   dotted,
@@ -10,7 +11,7 @@ import {
   WHOLE,
 } from "#/music/song/duration.ts";
 import { noteAt } from "#/music/song/edit.ts";
-import type { Note, Rest } from "#/music/song/song.ts";
+import type { SongEvent } from "#/music/song/song.ts";
 
 const USUAL_TEMPO = 100;
 const SLOWEST = 60;
@@ -34,6 +35,10 @@ const LENGTHS = [
   { duration: WHOLE, rarity: 0.008 },
 ];
 
+export type Strike =
+  | StruckNote
+  | { readonly at: number; readonly chord: Fingering };
+
 export interface StruckNote {
   /** Seconds on the clock of the stream. */
   readonly at: number;
@@ -43,7 +48,7 @@ export interface StruckNote {
 /** The note a reading made certain, when it was struck. */
 export const struckNote = (
   { attackedAt, started }: NoteTracking,
-  last: StruckNote | undefined
+  last: Strike | undefined
 ): StruckNote | undefined => {
   if (started === undefined) {
     return undefined;
@@ -58,7 +63,7 @@ export const struckNote = (
   };
 };
 
-const gapsBetween = (struck: readonly StruckNote[]) =>
+const gapsBetween = (struck: readonly Strike[]) =>
   struck.slice(1).map(({ at }, index) => at - (struck[index]?.at ?? at));
 
 const mismatch = (seconds: number, duration: number, tempo: number) =>
@@ -71,7 +76,7 @@ const lengthOf = (seconds: number, tempo: number) =>
   })).toSorted((one, other) => one.error - other.error)[0]?.duration ?? QUARTER;
 
 /** The tempo that makes the notes fall on the simplest lengths. */
-export const tempoOf = (struck: readonly StruckNote[]) => {
+export const tempoOf = (struck: readonly Strike[]) => {
   const gaps = gapsBetween(struck);
 
   const costs = TEMPOS.map((tempo) => ({
@@ -96,22 +101,26 @@ export const tempoOf = (struck: readonly StruckNote[]) => {
 };
 
 /**
- * Writes down notes played at a tempo. Each lasts until the next one, a whole
+ * Writes down notes and chords played at a tempo. Each lasts until the next one, a whole
  * note at most, and the last is a quarter. The place on the neck is a guess:
  * the microphone cannot tell the string. A note off the neck becomes a rest.
  */
 export const transcribe = (
-  struck: readonly StruckNote[],
+  struck: readonly Strike[],
   tempo: number,
   tuning: Tuning
-): (Note | Rest)[] => {
+): SongEvent[] => {
   const gaps = gapsBetween(struck);
 
-  return struck.map(({ midi }, index) => {
+  return struck.map((strike, index) => {
     const gap = gaps[index];
 
     const duration = gap === undefined ? QUARTER : lengthOf(gap, tempo);
 
-    return noteAt(tuning, midi, duration) ?? { duration, kind: "rest" };
+    if ("chord" in strike) {
+      return { ...strike.chord, kind: "chord", duration };
+    }
+
+    return noteAt(tuning, strike.midi, duration) ?? { duration, kind: "rest" };
   });
 };

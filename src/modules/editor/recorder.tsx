@@ -3,6 +3,7 @@ import { MicIcon, SquareIcon } from "lucide-react";
 import { tempoOf, transcribe } from "#/audio/transcribe.ts";
 import { Button } from "#/components/ui/button.tsx";
 import type { useRecorder } from "#/modules/editor/use-recorder.ts";
+import { chordName } from "#/modules/guitar/labels.ts";
 import { useWakeLock } from "#/modules/practice/use-wake-lock.ts";
 import { noteName } from "#/music/pitch.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
@@ -38,9 +39,9 @@ export const Recorder = ({ onAdd, recorder, song }: RecorderProps) => {
     <div className="col-span-2 grid gap-3">
       <p className="text-muted-foreground text-sm">
         {song.events.length === 0
-          ? "Joue une note à la fois, à ton rythme\u00A0: le tempo est trouvé tout seul."
-          : `Joue une note à la fois, au tempo du morceau (${song.tempo}).`}{" "}
-        Les accords ne sont pas reconnus. Le son reste sur ton appareil.
+          ? "Joue des notes ou des accords, à ton rythme\u00A0: le tempo est trouvé tout seul."
+          : `Joue des notes ou des accords, au tempo du morceau (${song.tempo}).`}{" "}
+        Le son reste sur ton appareil.
       </p>
       <Button
         disabled={status === "opening"}
@@ -66,7 +67,13 @@ export const Recorder = ({ onAdd, recorder, song }: RecorderProps) => {
         <output className="block text-xl font-semibold" data-testid="heard">
           {struck.length === 0
             ? "J’écoute…"
-            : struck.map(({ midi }) => noteName(midi)).join(" ")}
+            : struck
+                .map((strike) =>
+                  "chord" in strike
+                    ? chordName(strike.chord.name)
+                    : noteName(strike.midi)
+                )
+                .join(" ")}
         </output>
       )}
     </div>

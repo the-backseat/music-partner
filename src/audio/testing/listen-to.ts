@@ -10,7 +10,9 @@ export const readingsOf = (samples: Float32Array, sampleRate: number) => {
   const readings: Reading[] = [];
 
   const listen = createListener(sampleRate, (reading) => {
-    readings.push({ ...reading });
+    readings.push(
+      reading.strum === undefined ? { ...reading } : structuredClone(reading)
+    );
   });
 
   const blocks = Array.from(

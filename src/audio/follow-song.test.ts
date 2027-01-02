@@ -4,6 +4,7 @@ import { followFrom, followSong } from "#/audio/follow-song.ts";
 import type { Heard } from "#/audio/follow-song.ts";
 import { readingsOf } from "#/audio/testing/listen-to.ts";
 import { RATE, readRecording } from "#/audio/testing/recording.ts";
+import { chordOf } from "#/music/guitar/chords.ts";
 import { STANDARD_TUNING } from "#/music/guitar/tuning.ts";
 import type { StringNumber } from "#/music/guitar/tuning.ts";
 import { QUARTER } from "#/music/song/duration.ts";
@@ -28,14 +29,10 @@ const open = (string: StringNumber): SongEvent => ({
 
 const rest: SongEvent = { duration: QUARTER, kind: "rest" };
 
-const openStrings: SongEvent = {
+const minor: SongEvent = {
   duration: QUARTER,
   kind: "chord",
-  name: "Em",
-  positions: ([6, 5, 4, 3, 2, 1] as const).map((string) => ({
-    fret: 0,
-    string,
-  })),
+  ...chordOf("E", "m"),
 };
 
 const follow = (song: Song, samples: Float32Array) => {
@@ -58,15 +55,13 @@ const follow = (song: Song, samples: Float32Array) => {
   return { heard, index: last.index };
 };
 
-const strumOpenStrings = (count: number, gap: number) => {
+const strum = (count: number, gap: number, strings = [0, 3, 4, 5]) => {
   const recording = readRecording();
   const mix = new Float32Array(RATE * (count * gap + 1));
 
-  for (const strum of Array.from({ length: count }).keys()) {
-    for (const string of [0, 1, 2, 3, 4, 5]) {
-      const start = Math.round(
-        (strum * gap + 0.1 + string * STRUM_DELAY) * RATE
-      );
+  for (const beat of Array.from({ length: count }).keys()) {
+    for (const [order, string] of strings.entries()) {
+      const start = Math.round((beat * gap + 0.1 + order * STRUM_DELAY) * RATE);
 
       const note = recording.subarray(string * RATE, (string + 0.85) * RATE);
 
@@ -98,14 +93,34 @@ describe("following a song played on a real guitar", () => {
     });
   });
 
+  it("waits through single notes and reports a different chord", () => {
+    const song = songOf(minor);
+    expect(follow(song, readRecording())).toStrictEqual({
+      heard: [],
+      index: 0,
+    });
+    const allOpen = [0, 1, 2, 3, 4, 5];
+    expect(follow(song, strum(1, 1, allOpen)).index).toBe(0);
+
+    const gMajor = [3, 4, 9];
+    expect(follow(song, strum(1, 1, gMajor))).toStrictEqual({
+      heard: [{ index: 0, chord: "G", result: "wrong" }],
+      index: 0,
+    });
+  });
+
   it.each([
     { gap: 1, played: "slowly" },
     { gap: 0.4, played: "faster, over the strings still ringing" },
   ])("moves on by one chord at each strum, played $played", ({ gap }) => {
-    const song = songOf(...Array.from({ length: 8 }, () => openStrings));
+    const song = songOf(...Array.from({ length: 8 }, () => minor));
 
-    expect(follow(song, strumOpenStrings(4, gap))).toStrictEqual({
-      heard: [0, 1, 2, 3].map((index) => ({ index, result: "strummed" })),
+    expect(follow(song, strum(4, gap))).toStrictEqual({
+      heard: [0, 1, 2, 3].map((index) => ({
+        index,
+        chord: "Em",
+        result: "right",
+      })),
       index: 4,
     });
   });

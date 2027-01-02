@@ -3,7 +3,23 @@ import { detectPitch, frameLength } from "#/audio/realtime/detect-pitch.ts";
 const TARGET_RATE = 12_000;
 const HOP = 64;
 
+const FAINTEST_STRUM = 0.003;
+const STRUM_RATIO = 1.6;
+const RINGING_DECAY = 0.97;
+const STRUM_WINDOW = 0.22;
+const STRUM_GAP = 0.25;
+
+export interface Strum {
+  at: number;
+  rate: number;
+  samples: Float32Array;
+}
+
 export interface Reading {
+  /** True on the first hop of a possible strum. */
+  attack?: boolean;
+  /** Supplied once the attack window is complete. Its samples are reused. */
+  strum?: Strum | undefined;
   /** Seconds on the clock of the stream, at the end of the samples heard. */
   time: number;
   level: number;
@@ -27,6 +43,16 @@ export const createListener = (
   const rate = sampleRate / factor;
   const frame = new Float32Array(frameLength(rate));
   const scratch = new Float32Array(frame.length);
+
+  const strum = {
+    at: -Infinity,
+    rate,
+    samples: new Float32Array(Math.ceil((rate * STRUM_WINDOW) / HOP) * HOP),
+  };
+
+  let collected = strum.samples.length;
+  let ringing = 0;
+  let envelope = 0;
 
   const reading: Reading = {
     brightness: 0,
@@ -57,6 +83,30 @@ export const createListener = (
     reading.level = Math.sqrt(energy / HOP);
     reading.brightness = Math.sqrt(highEnergy / HOP);
     reading.frequency = detectPitch(frame, rate, scratch);
+    reading.attack =
+      (reading.brightness > Math.max(ringing, FAINTEST_STRUM) * STRUM_RATIO ||
+        reading.level > Math.max(envelope * STRUM_RATIO, 0.005)) &&
+      reading.time - strum.at > STRUM_GAP;
+    ringing = Math.max(reading.brightness, ringing * RINGING_DECAY);
+    envelope = Math.max(reading.level, envelope * RINGING_DECAY);
+    reading.strum = undefined;
+
+    if (reading.attack) {
+      strum.at = reading.time;
+      collected = 0;
+    }
+
+    if (collected < strum.samples.length) {
+      for (let index = hopStart; index < frame.length; index += 1) {
+        strum.samples[collected] = frame[index] ?? 0;
+        collected += 1;
+      }
+
+      if (collected === strum.samples.length) {
+        reading.strum = strum;
+      }
+    }
+
     report(reading);
     frame.copyWithin(0, HOP);
     filled = 0;
