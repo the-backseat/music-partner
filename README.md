@@ -18,6 +18,8 @@ To run locally without a Google account, use `DEV_SKIP_AUTH=true vp dev` in plac
 
 To test Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, register `http://localhost:3000/api/auth/callback/google` as a redirect URI in Google Cloud, then restart with `vp dev`. Without credentials, this mode stays on the sign-in page.
 
+Production requires both Google credentials as Worker secrets. To check local settings without requiring them, run `NODE_ENV=development vp exec void env check`.
+
 Stop any server running with the bypass before running browser tests. They reuse the dev server and create temporary Better Auth sessions in local D1 without Google credentials.
 
 - [AGENTS.md](AGENTS.md): the rules, for humans and agents alike
