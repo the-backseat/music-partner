@@ -1,7 +1,10 @@
-if ! command -v gitleaks >/dev/null 2>&1; then
-  echo "Install Gitleaks before committing (see README.md)." >&2
+if ! command -v betterleaks >/dev/null 2>&1; then
+  echo "Install Betterleaks before committing (see README.md)." >&2
   exit 1
 fi
 
 vp staged
-gitleaks git --pre-commit --staged --redact --no-banner
+bash -o pipefail -c '
+  git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+    betterleaks stdin --git-diff --redact --no-banner
+'
