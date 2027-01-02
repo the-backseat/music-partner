@@ -1,6 +1,6 @@
 <img src="public/icon.svg" width="64" height="64" alt="">
 
-# music-partner
+# Music Partner
 
 A web app to learn and practise music, guitar first. So far it is an interface prototype with two example songs, and a microphone page that names the note you play and measures the delay.
 
@@ -24,3 +24,7 @@ See [Production on Cloudflare](docs/deployment.md) for deployment and recovery.
 ## Before committing
 
 Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) on your PATH (`brew install gitleaks` on macOS). The pre-commit hook installed by `vp install` runs `vp staged`, then scans staged changes for secrets. It blocks the commit if Gitleaks is missing or finds a secret.
+
+## License
+
+Music Partner's original code is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). Third-party code, fonts, icons, recordings and music retain their respective licenses or public domain status.

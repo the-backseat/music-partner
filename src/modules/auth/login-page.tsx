@@ -1,6 +1,6 @@
 import { useHydrated, useLocation } from "@tanstack/react-router";
 import { Result } from "better-result";
-import { CircleAlertIcon, LoaderCircleIcon, MusicIcon } from "lucide-react";
+import { CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
@@ -130,7 +130,7 @@ export const LoginPage = ({ failed }: { readonly failed: boolean }) => {
                 stroke="currentColor"
               />
             </svg>
-            <MusicIcon className="bg-primary text-primary-foreground relative size-12 rounded-xl p-3" />
+            <img alt="" className="relative size-12" src="/icon.svg" />
           </div>
           <div className="grid gap-2">
             <h1 className="text-2xl font-semibold">Music Partner</h1>
